@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"regexp"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -17,8 +18,8 @@ type ExecuteRequest struct {
 	githubActor string
 }
 
-var alphaNumericRegex = regexp.MustCompile("^[a-zA-Z0-9]+$")
-var githubTokenRegex = regexp.MustCompile("^gh[a-z]_[a-zA-Z0-9\\-\\.\\_]+$")
+var alphaNumericRegex = regexp.MustCompile(`^[a-zA-Z0-9]+$`)
+var githubTokenRegex = regexp.MustCompile(`^gh[a-z]_[a-zA-Z0-9\-\.\_]+$`)
 
 func (r *ExecuteRequest) validateGithubToken() error {
 	if !githubTokenRegex.Match([]byte(r.githubToken)) {
@@ -35,10 +36,24 @@ func (r *ExecuteRequest) validateGithubActor() error {
 
 }
 
+// FIXME: Remove the old method once everything is migrated
+func tokenFromRequest(r *http.Request) string {
+	scheme, token, ok := strings.Cut(strings.TrimSpace(r.Header.Get("Authorization")), " ")
+	if ok && strings.EqualFold(scheme, "Bearer") {
+		if token = strings.TrimSpace(token); token != "" {
+			return token
+		}
+	}
+	return chi.URLParam(r, "token")
+}
+
 func handleExecuteRequest(w http.ResponseWriter, r *http.Request) {
 	path := chi.URLParam(r, "path")
 	commandName := chi.URLParam(r, "name")
-	token := chi.URLParam(r, "token")
+	token := tokenFromRequest(r)
+	if chi.URLParam(r, "token") != "" {
+		log.Println("warning: legacy token-in-URL API used for", path, commandName)
+	}
 	log.Println("Attempting to run: ", path)
 	request := ExecuteRequest{
 		rock:        path,

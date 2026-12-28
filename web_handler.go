@@ -51,6 +51,9 @@ func handleExecuteRequest(w http.ResponseWriter, r *http.Request) {
 	path := chi.URLParam(r, "path")
 	commandName := chi.URLParam(r, "name")
 	token := tokenFromRequest(r)
+	if chi.URLParam(r, "token") != "" {
+		log.Println("warning: legacy token-in-URL API used for", path, commandName)
+	}
 	log.Println("Attempting to run: ", path)
 	request := ExecuteRequest{
 		rock:        path,

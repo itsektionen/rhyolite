@@ -36,15 +36,12 @@ func (r *ExecuteRequest) validateGithubActor() error {
 
 }
 
-// FIXME: Remove the old method once everything is migrated
 func tokenFromRequest(r *http.Request) string {
 	scheme, token, ok := strings.Cut(strings.TrimSpace(r.Header.Get("Authorization")), " ")
 	if ok && strings.EqualFold(scheme, "Bearer") {
-		if token = strings.TrimSpace(token); token != "" {
-			return token
-		}
+		return strings.TrimSpace(token)
 	}
-	return chi.URLParam(r, "token")
+	return ""
 }
 
 func handleExecuteRequest(w http.ResponseWriter, r *http.Request) {

@@ -21,8 +21,6 @@ func main() {
 	})
 
 	r.Post("/v1/{path}/{name}", handleExecuteRequest)
-	// FIXME: Remove the old method once everything is migrated
-	r.Post("/v1/{path}/{name}/{token}", handleExecuteRequest)
 
 	log.Println("Starting on address:", config.WebAddress)
 	http.ListenAndServe(config.WebAddress, r)
